@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import { useIsMobileViewport } from '@/hooks/useContinuous3DStream';
 
 interface Star {
   x: number;
@@ -21,6 +22,7 @@ const STAR_TINTS = [
 ];
 
 export function MysticalBackdrop() {
+  const isMobile = useIsMobileViewport();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const spotlightRef = useRef<HTMLDivElement | null>(null);
   const { scrollYProgress } = useScroll();
@@ -29,6 +31,7 @@ export function MysticalBackdrop() {
   const blobThreeY = useTransform(scrollYProgress, [0, 1], [0, -90]);
 
   useEffect(() => {
+    if (isMobile) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -188,7 +191,21 @@ export function MysticalBackdrop() {
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerleave', handlePointerLeave);
     };
-  }, []);
+  }, [isMobile]);
+
+  if (isMobile) {
+    return (
+      <div
+        aria-hidden="true"
+        data-testid="mystical-backdrop-mobile"
+        className="pointer-events-none fixed inset-0 z-0 bg-[#050408]"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse 85% 45% at 15% 10%, rgba(168, 85, 247, 0.2), transparent 68%), radial-gradient(ellipse 85% 45% at 85% 88%, rgba(236, 72, 153, 0.16), transparent 68%)',
+        }}
+      />
+    );
+  }
 
   return (
     <div

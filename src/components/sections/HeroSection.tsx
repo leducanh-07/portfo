@@ -31,6 +31,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { PROFILE } from '@/data/profile';
 import { IMPACT_METRICS } from '@/data/showcase';
 import { TRANSLATIONS } from '@/data/translations';
+import { useIsMobileViewport } from '@/hooks/useContinuous3DStream';
 import { gsap, useGSAP } from '@/lib/gsapClient';
 
 function subscribeReducedMotion(callback: () => void) {
@@ -105,6 +106,7 @@ export function HeroSection() {
     getReducedMotionSnapshot,
     () => false
   );
+  const isMobile = useIsMobileViewport();
 
   useEffect(() => {
     const syncTimer = setTimeout(() => {
@@ -157,7 +159,11 @@ export function HeroSection() {
         const eased = 1 - Math.pow(1 - progress, 3);
 
         setDisplayCounts(
-          IMPACT_METRICS.map((item) => Math.round(item.value * eased))
+          IMPACT_METRICS.map((item) =>
+            Number.isInteger(item.value)
+              ? Math.round(item.value * eased)
+              : Number((item.value * eased).toFixed(1))
+          )
         );
 
         if (progress < 1) {
@@ -236,7 +242,7 @@ export function HeroSection() {
 
       const mm = gsap.matchMedia();
 
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
         // 3D Split-Word Kinetic Entrance
         const words = section.querySelectorAll('.hero-word');
         if (words.length > 0) {
@@ -332,9 +338,10 @@ export function HeroSection() {
   return (
     <section
       ref={sectionRef}
-      id="hero"
-      className="relative flex min-h-screen flex-col justify-center overflow-x-clip px-4 pb-24 pt-28 sm:px-6 lg:px-10"
+      id="top"
+      className="relative flex min-h-screen flex-col justify-center overflow-x-clip px-4 pb-14 pt-24 sm:px-6 md:pb-20 md:pt-28 lg:px-10"
     >
+      <span id="hero" className="sr-only" aria-hidden="true" />
       {/* Massive PORTFOLIO Editorial Watermark with Scroll-Scrubbed Tracking */}
       <div
         aria-hidden="true"
@@ -415,12 +422,12 @@ export function HeroSection() {
             className="mt-6 max-w-xl text-base leading-relaxed text-purple-50/90 sm:text-lg sm:leading-relaxed"
           />
 
-          {/* Primary CTAs with Elastic Magnetic Pull */}
-          <div className="mt-7 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-4">
+          {/* Primary CTAs with High-Contrast XimiTech Primary Pill + Magnetic Pull */}
+          <div className="mt-7 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-3.5">
             <MagneticButton>
               <a
                 href="#work"
-                className="btn-shimmer group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 px-7 py-3.5 text-sm font-semibold text-white shadow-[0_0_32px_-4px_rgba(236,72,153,0.7)] transition hover:scale-[1.03] hover:shadow-[0_0_44px_-2px_rgba(168,85,247,0.88)] focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
+                className="cta-pill-contrast group inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold tracking-wide focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
               >
                 <span>{t(TRANSLATIONS.hero.exploreWork)}</span>
                 <ArrowDownRight
@@ -434,7 +441,7 @@ export function HeroSection() {
               <button
                 type="button"
                 onClick={handleListenWithMe}
-                className="inline-flex items-center gap-2.5 rounded-full border border-purple-300/40 bg-[#0d0a18]/85 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition hover:scale-[1.02] hover:border-pink-400/70 hover:bg-purple-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+                className="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-[#0d0a18]/85 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition hover:scale-[1.02] hover:border-pink-400/70 hover:bg-purple-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
               >
                 <Headphones className="h-4 w-4 text-pink-400" aria-hidden="true" />
                 <span>{t(TRANSLATIONS.hero.listenWithMe)}</span>
@@ -445,12 +452,34 @@ export function HeroSection() {
               <button
                 type="button"
                 onClick={() => setIsReceiptOpen(true)}
-                className="inline-flex items-center gap-2 rounded-full border border-pink-400/35 bg-[#120b22]/85 px-5 py-3.5 font-mono text-xs font-semibold tracking-wider text-pink-200 uppercase backdrop-blur-md transition hover:scale-[1.02] hover:border-pink-400/75 hover:bg-pink-500/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3.5 font-mono text-xs font-semibold tracking-wider text-purple-100 uppercase backdrop-blur-md transition hover:scale-[1.02] hover:border-pink-400/75 hover:bg-pink-500/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
               >
-                <Printer className="h-3.5 w-3.5 text-purple-300" aria-hidden="true" />
+                <Printer className="h-3.5 w-3.5 text-pink-300" aria-hidden="true" />
                 <span>{t(TRANSLATIONS.hero.printReceipt)}</span>
               </button>
             </MagneticButton>
+          </div>
+
+          {/* XimiTech Studio 3-Column 1px IT Proof Strip */}
+          <div
+            data-testid="hero-proof-strip"
+            className="mt-8 grid grid-cols-1 divide-y divide-white/12 border-y border-white/12 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+          >
+            {TRANSLATIONS.hero.proofItems.map((proof) => (
+              <div key={proof.index} className="py-3 sm:px-4 sm:first:pl-0 sm:last:pr-0">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[10px] font-bold text-pink-300">
+                    {proof.index}
+                  </span>
+                  <span className="font-sans text-xs font-bold tracking-wide text-white uppercase">
+                    {t(proof.title)}
+                  </span>
+                </div>
+                <p className="mt-1 font-mono text-[11px] text-white/55">
+                  {t(proof.detail)}
+                </p>
+              </div>
+            ))}
           </div>
 
           {/* Mobile / Tablet Social Links */}
@@ -470,12 +499,21 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Right Column: Draggable Spring-Physics Lanyard ID Badge */}
+        {/* Right Column: Subtle Orbital Halo + Draggable Spring-Physics Lanyard ID Badge */}
         <div className="relative flex flex-col items-center lg:col-span-5">
-          {/* Flexible SVG Lanyard Cord */}
+          {/* Desktop Orbital Halo Ring absorbed from OpeningPortalStage */}
           <div
             aria-hidden="true"
-            className="pointer-events-none relative -mb-3 h-[74px] w-[360px] max-w-full"
+            className="pointer-events-none absolute inset-0 hidden items-center justify-center md:flex"
+          >
+            <div className="h-[340px] w-[340px] rounded-full border border-purple-400/15 shadow-[0_0_90px_-18px_rgba(168,85,247,0.35)]" />
+            <div className="absolute h-[420px] w-[420px] rounded-full border border-pink-400/10" />
+          </div>
+
+          {/* Flexible SVG Lanyard Cord (Desktop Only) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none relative -mb-3 hidden h-[74px] w-[360px] max-w-full md:block"
           >
             {/* Top Anchor Pin */}
             <div className="absolute left-1/2 top-0 h-3.5 w-8 -translate-x-1/2 rounded-b-lg border border-purple-300/40 bg-[#141026] shadow-[0_0_14px_rgba(168,85,247,0.45)]" />
@@ -516,11 +554,11 @@ export function HeroSection() {
             </svg>
           </div>
 
-          {/* Draggable Lanyard Card (drag restricted to fine pointer so touch scrolling stays smooth) */}
+          {/* Draggable Lanyard Card (drag restricted to desktop fine pointer so touch scrolling stays smooth) */}
           <motion.div
             ref={cardRef}
             data-testid="lanyard-card"
-            drag={isFinePointer}
+            drag={isFinePointer && !isMobile}
             dragConstraints={{ top: -36, bottom: 84, left: -96, right: 96 }}
             dragElastic={0.45}
             dragSnapToOrigin
@@ -663,11 +701,11 @@ export function HeroSection() {
         </div>
         </div>
 
-        {/* 4-Item Bidirectional Count-Up Impact Proof Strip */}
+        {/* 4-Item Bidirectional Count-Up Impact Proof Strip (Swiss 1px Unified Bar) */}
         <div
           ref={impactStripRef}
           data-testid="hero-impact-strip"
-          className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+          className="mt-12 grid grid-cols-2 divide-x divide-y divide-white/12 border-y border-white/12 lg:grid-cols-4 lg:divide-y-0"
         >
           {IMPACT_METRICS.map((item, idx) => {
             const shownValue = prefersReducedMotion
@@ -677,7 +715,7 @@ export function HeroSection() {
             return (
               <div
                 key={item.id}
-                className="glass-card group relative overflow-hidden rounded-2xl border border-purple-300/20 px-4 py-4 transition-colors duration-300 hover:border-pink-400/50 sm:px-5 sm:py-5"
+                className="group relative overflow-hidden bg-white/[0.015] px-4 py-4 transition-colors duration-300 hover:bg-white/[0.03] sm:px-5 sm:py-5"
               >
                 <div
                   aria-hidden="true"

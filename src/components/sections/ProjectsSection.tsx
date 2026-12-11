@@ -16,24 +16,20 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { ScrollReveal } from '@/components/ui/MotionPrimitives';
-import {
-  BlurSlideText,
-  EditorialHeading,
-  ScrambleEyebrow,
-} from '@/components/ui/TextRevealPrimitives';
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useLanguage } from '@/context/LanguageContext';
 import { PROJECTS } from '@/data/projects';
 import { TRANSLATIONS } from '@/data/translations';
 import {
   useContinuous3DStream,
   useDesktopWidth,
+  useIsMobileViewport,
   usePrefersReducedMotion,
   wrapOffset,
 } from '@/hooks/useContinuous3DStream';
 import type { ProjectCategory, ProjectItem } from '@/types/portfolio';
 
-const CATEGORIES: ProjectCategory[] = ['all', 'web', 'creative', 'audio'];
+const CATEGORIES: ProjectCategory[] = ['all', 'web', 'systems', 'ai'];
 
 function formatNum(value: number, decimals = 2): number {
   const rounded = Number(value.toFixed(decimals));
@@ -95,6 +91,7 @@ export function ProjectsSection() {
 
   const prefersReducedMotion = usePrefersReducedMotion();
   const isDesktopWidth = useDesktopWidth();
+  const isMobile = useIsMobileViewport();
 
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const dragStartXRef = useRef<number | null>(null);
@@ -106,7 +103,7 @@ export function ProjectsSection() {
   }, [activeCategory]);
 
   const totalProjects = filteredProjects.length;
-  const useCoverflow = totalProjects >= 3;
+  const useCoverflow = !isMobile && totalProjects >= 3;
   const spreadX = isDesktopWidth ? 320 : 170;
 
   const applyCardTransforms = useCallback(
@@ -493,63 +490,63 @@ export function ProjectsSection() {
       className="relative overflow-x-clip px-4 py-24 sm:px-6 sm:py-32 lg:px-10"
     >
       <div className="relative z-10 mx-auto max-w-6xl">
-        {/* Section Header */}
-        <ScrollReveal className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <ScrambleEyebrow
-              text={t(TRANSLATIONS.work.eyebrow)}
-              className="font-mono text-xs font-medium tracking-[0.2em] text-pink-300 uppercase"
-            />
-            <EditorialHeading
-              text={t(TRANSLATIONS.work.heading)}
-              className="editorial-heading mt-3 text-4xl text-white sm:text-5xl lg:text-6xl"
-            />
-            <BlurSlideText
-              text={t(TRANSLATIONS.work.subtitle)}
-              className="mt-4 max-w-xl text-base leading-relaxed text-purple-50/85 sm:text-lg"
-            />
-          </div>
+        {/* Unified Swiss Section Header + Category Pill Filter */}
+        <SectionHeader
+          eyebrow={t(TRANSLATIONS.work.eyebrow)}
+          bracketTag={t(TRANSLATIONS.work.bracketTag)}
+          heading={t(TRANSLATIONS.work.heading)}
+          subtitle={t(TRANSLATIONS.work.subtitle)}
+          rightSlot={
+            <div className="flex flex-col items-start gap-3 lg:items-end">
+              <div className="flex items-center gap-2 font-mono text-xs tracking-widest text-white/75">
+                <span className="text-pink-300">{activeProject.indexLabel}</span>
+                <span className="h-[1px] w-8 bg-white/25" aria-hidden="true" />
+                <span className="text-white/45">
+                  0{Math.max(1, totalProjects)}
+                </span>
+              </div>
 
-          {/* Category Pill Filter */}
-          <div
-            role="tablist"
-            aria-label="Project categories"
-            className="inline-flex flex-wrap items-center gap-1.5 self-start rounded-full border border-purple-300/25 bg-[#0d0a18]/85 p-1.5 backdrop-blur-md"
-          >
-            {CATEGORIES.map((category) => {
-              const isSelected = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => handleCategoryChange(category)}
-                  className={`relative rounded-full px-4 py-1.5 font-mono text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 ${
-                    isSelected
-                      ? 'text-white'
-                      : 'text-purple-200/75 hover:text-white'
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.span
-                      layoutId="work-filter-pill"
-                      transition={{
-                        type: 'spring',
-                        stiffness: 380,
-                        damping: 30,
-                      }}
-                      className="absolute inset-0 rounded-full bg-gradient-to-r from-purple-600/90 to-pink-600/90 shadow-[0_0_20px_rgba(168,85,247,0.5)]"
-                    />
-                  )}
-                  <span className="relative z-10">
-                    {t(TRANSLATIONS.work.filters[category])}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </ScrollReveal>
+              <div
+                role="tablist"
+                aria-label="Project categories"
+                className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-white/15 bg-[#0d0a18]/85 p-1.5 backdrop-blur-md"
+              >
+                {CATEGORIES.map((category) => {
+                  const isSelected = activeCategory === category;
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => handleCategoryChange(category)}
+                      className={`relative rounded-full px-3.5 py-1.5 font-mono text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 ${
+                        isSelected
+                          ? 'text-white'
+                          : 'text-purple-200/75 hover:text-white'
+                      }`}
+                    >
+                      {isSelected && (
+                        <motion.span
+                          layoutId="work-filter-pill"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 380,
+                            damping: 30,
+                          }}
+                          className="absolute inset-0 rounded-full bg-gradient-to-r from-purple-600/90 to-pink-600/90 shadow-[0_0_20px_rgba(168,85,247,0.5)]"
+                        />
+                      )}
+                      <span className="relative z-10">
+                        {t(TRANSLATIONS.work.filters[category])}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          }
+        />
 
         {/* 3D Camera-Lens Coverflow Carousel (>= 3 items) or Clean Grid (< 3 items) */}
         {useCoverflow ? (
@@ -644,6 +641,7 @@ export function ProjectsSection() {
           </div>
         ) : (
           <div
+            data-testid="projects-grid-fallback"
             className={`mt-12 grid gap-6 ${
               filteredProjects.length === 1
                 ? 'mx-auto max-w-lg grid-cols-1'
@@ -751,16 +749,16 @@ export function ProjectsSection() {
                 </div>
               </div>
 
-              {/* Key Outcomes */}
+              {/* Key Outcomes (Swiss 1px Dossier Grid) */}
               <div className="mt-6">
                 <h4 className="font-mono text-xs font-semibold tracking-wider text-purple-200/75 uppercase">
                   {t(TRANSLATIONS.work.modalMetrics)}
                 </h4>
-                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="mt-3 grid grid-cols-1 divide-y divide-white/12 border-y border-white/12 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                   {modalProject.metrics.map((metric) => (
                     <div
                       key={metric.value}
-                      className="rounded-2xl border border-purple-300/20 bg-[#06050b]/75 p-4 text-center"
+                      className="bg-white/[0.02] p-4 text-center"
                     >
                       <div className="bg-gradient-to-r from-purple-300 to-pink-400 bg-clip-text font-sans text-2xl font-bold text-transparent">
                         {metric.value}

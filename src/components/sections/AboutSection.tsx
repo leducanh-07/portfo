@@ -1,16 +1,14 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { Briefcase, Cpu, Sparkles } from 'lucide-react';
+import { Briefcase, ChevronsRight, Cpu, Sparkles } from 'lucide-react';
 import { SkillKeyboard3D } from '@/components/sections/SkillKeyboard3D';
 import { ScrollReveal, SpotlightCard } from '@/components/ui/MotionPrimitives';
-import {
-  EditorialHeading,
-  ScrambleEyebrow,
-  ScrollLitText,
-} from '@/components/ui/TextRevealPrimitives';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { ScrollLitText } from '@/components/ui/TextRevealPrimitives';
 import { useLanguage } from '@/context/LanguageContext';
 import { PROFILE } from '@/data/profile';
+import { COMMITMENT_PILLARS } from '@/data/showcase';
 import { TRANSLATIONS } from '@/data/translations';
 import { gsap, useGSAP } from '@/lib/gsapClient';
 
@@ -19,6 +17,7 @@ export function AboutSection() {
   const [activeTimelineId, setActiveTimelineId] = useState<string>(
     PROFILE.timeline[0]?.id ?? ''
   );
+  const [activeCommitmentIdx, setActiveCommitmentIdx] = useState<number>(0);
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const timelineWrapRef = useRef<HTMLDivElement | null>(null);
@@ -36,7 +35,7 @@ export function AboutSection() {
 
       const mm = gsap.matchMedia();
 
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
         // GPU-only Scroll-Scrubbed Laser Beam & Tip Orb along Timeline
         if (timelineWrap && laserBeam) {
           gsap.fromTo(
@@ -115,21 +114,103 @@ export function AboutSection() {
       className="relative overflow-x-clip px-4 py-24 sm:px-6 sm:py-32 lg:px-10"
     >
       <div className="relative z-10 mx-auto max-w-6xl">
-        {/* Eyebrow & Heading */}
-        <ScrollReveal className="max-w-3xl">
-          <ScrambleEyebrow
-            text={t(TRANSLATIONS.about.eyebrow)}
-            className="font-mono text-xs font-medium tracking-[0.2em] text-purple-200 uppercase"
-          />
-          <EditorialHeading
-            text={t(TRANSLATIONS.about.heading)}
-            className="editorial-heading mt-3 text-4xl text-white sm:text-5xl lg:text-6xl"
-          />
-          <ScrollLitText
-            text={t(PROFILE.aboutLead)}
-            className="mt-4 font-serif text-2xl italic text-pink-200 sm:text-3xl"
-          />
-        </ScrollReveal>
+        {/* Unified Swiss Section Header + Scroll-Lit Lead */}
+        <SectionHeader
+          eyebrow={t(TRANSLATIONS.about.eyebrow)}
+          bracketTag={t(TRANSLATIONS.about.bracketTag)}
+          heading={t(TRANSLATIONS.about.heading)}
+          accentClass="text-purple-200"
+        />
+        <ScrollLitText
+          text={t(PROFILE.aboutLead)}
+          className="mt-6 max-w-3xl font-serif text-2xl italic text-pink-200 sm:text-3xl"
+        />
+
+        {/* Swiss 3-Column 1px Commitment Grid (XimiTech CAM KẾT, VIẾT RÕ. signature) */}
+        <div
+          data-testid="about-commitments-grid"
+          className="mt-10 border-y border-white/12"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 py-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-mono text-xs tracking-wider text-purple-200/75">
+                {t(TRANSLATIONS.about.commitmentEyebrow)}
+              </span>
+              <span className="font-sans text-sm font-semibold text-white">
+                {t(TRANSLATIONS.about.commitmentHeading)}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              data-testid="about-commitment-stepper"
+              aria-label={t(TRANSLATIONS.about.nextCommitmentAria)}
+              onClick={() =>
+                setActiveCommitmentIdx(
+                  (prev) => (prev + 1) % COMMITMENT_PILLARS.length
+                )
+              }
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-mono text-xs tracking-widest text-white/85 transition hover:border-pink-400/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
+            >
+              <span className="text-pink-300">
+                {COMMITMENT_PILLARS[activeCommitmentIdx]?.indexLabel ?? '01'}
+              </span>
+              <span className="h-[1px] w-7 bg-white/30" aria-hidden="true" />
+              <span className="text-white/50">
+                0{COMMITMENT_PILLARS.length}
+              </span>
+              <ChevronsRight className="h-3.5 w-3.5 text-pink-300" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 divide-y divide-white/12 md:grid-cols-3 md:divide-x md:divide-y-0">
+            {COMMITMENT_PILLARS.map((pillar, idx) => {
+              const isActive = idx === activeCommitmentIdx;
+              return (
+                <button
+                  key={pillar.id}
+                  type="button"
+                  onMouseEnter={() => setActiveCommitmentIdx(idx)}
+                  onClick={() => setActiveCommitmentIdx(idx)}
+                  aria-pressed={isActive}
+                  className={`group relative cursor-pointer p-5 text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 sm:p-6 ${
+                    isActive
+                      ? 'bg-white/[0.03] opacity-100'
+                      : 'opacity-55 hover:bg-white/[0.015] hover:opacity-90'
+                  }`}
+                >
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-purple-400 via-pink-400 to-transparent"
+                    />
+                  )}
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span
+                      className={`font-display text-3xl leading-none tracking-tight transition-colors ${
+                        isActive ? 'text-pink-300' : 'text-white/35'
+                      }`}
+                    >
+                      {pillar.indexLabel}
+                    </span>
+                    <span className="font-mono text-[10px] tracking-wider text-purple-200/75 uppercase">
+                      {t(pillar.tag)}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-sans text-base font-bold tracking-tight text-white sm:text-lg">
+                    {t(pillar.title)}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-purple-50/80">
+                    {t(pillar.summary)}
+                  </p>
+                  <p className="mt-3 font-mono text-[11px] text-pink-200/90">
+                    [{t(pillar.guarantee)}]
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {/* Narrative Bio + Interactive 3D Mechanical Keyboard + Laser Timeline */}
         <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12">

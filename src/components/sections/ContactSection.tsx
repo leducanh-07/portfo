@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   ArrowUpRight,
   Check,
@@ -12,11 +11,7 @@ import {
   Send,
 } from 'lucide-react';
 import { MagneticButton } from '@/components/ui/MagneticButton';
-import {
-  BlurSlideText,
-  EditorialHeading,
-  ScrambleEyebrow,
-} from '@/components/ui/TextRevealPrimitives';
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useLanguage } from '@/context/LanguageContext';
 import { PROFILE } from '@/data/profile';
 import { TRANSLATIONS } from '@/data/translations';
@@ -38,7 +33,7 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
 
       const mm = gsap.matchMedia();
 
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
         gsap.fromTo(
           heading,
           { y: 20, scale: 0.97, opacity: 0.7 },
@@ -98,42 +93,16 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
       const textarea = document.createElement('textarea');
       textarea.value = PROFILE.email;
       textarea.readOnly = true;
-      textarea.setAttribute('readonly', '');
       textarea.style.position = 'fixed';
-      textarea.style.top = '-9999px';
-      textarea.style.left = '-9999px';
       textarea.style.opacity = '0';
-      textarea.style.pointerEvents = 'none';
-
-      const selection = document.getSelection();
-      const previousRange =
-        selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
-      const activeElement =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
-
       document.body.appendChild(textarea);
-
+      textarea.select();
       try {
-        textarea.focus({ preventScroll: true });
-        textarea.select();
-        textarea.setSelectionRange(0, textarea.value.length);
         didCopy = document.execCommand('copy');
       } catch {
         didCopy = false;
-      } finally {
-        textarea.remove();
-        if (selection) {
-          selection.removeAllRanges();
-          if (previousRange) {
-            selection.addRange(previousRange);
-          }
-        }
-        if (activeElement && activeElement.isConnected) {
-          activeElement.focus({ preventScroll: true });
-        }
       }
+      document.body.removeChild(textarea);
     }
 
     if (!didCopy) {
@@ -248,35 +217,32 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
       className="relative overflow-x-clip px-4 pb-12 pt-24 sm:px-6 sm:pt-32 lg:px-10"
     >
       <div className="relative z-10 mx-auto max-w-6xl">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-          {/* Left Editorial CTA */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.2 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col justify-between lg:col-span-5"
-          >
-            <div>
-              <ScrambleEyebrow
-                text={t(TRANSLATIONS.contact.eyebrow)}
-                className="font-mono text-xs font-medium tracking-[0.2em] text-pink-300 uppercase"
-              />
-              <EditorialHeading
-                ref={headingRef}
-                text={t(TRANSLATIONS.contact.heading)}
-                className="editorial-heading mt-3 text-4xl text-white sm:text-5xl lg:text-6xl"
-              />
-              <BlurSlideText
-                text={t(TRANSLATIONS.contact.subtitle)}
-                className="mt-4 text-base leading-relaxed text-purple-50/85 sm:text-lg"
-              />
+        {/* Unified Swiss Section Header */}
+        <SectionHeader
+          eyebrow={t(TRANSLATIONS.contact.eyebrow)}
+          bracketTag={t(TRANSLATIONS.contact.bracketTag)}
+          heading={t(TRANSLATIONS.contact.heading)}
+          subtitle={t(TRANSLATIONS.contact.subtitle)}
+          headingRef={headingRef}
+          counterCurrent="07"
+          counterTotal="07"
+          accentClass="text-pink-300"
+        />
 
-              {/* Direct Email Copy Pill */}
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+        {/* Asymmetric Swiss Studio Footer Grid (1px Borders) */}
+        <div className="mt-10 grid grid-cols-1 divide-y divide-white/12 border-y border-white/12 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+          {/* Left Column: Direct Email + 4 Real Social Channels */}
+          <div className="flex flex-col justify-between py-6 lg:col-span-5 lg:py-8 lg:pr-8">
+            <div>
+              <p className="font-mono text-[11px] tracking-widest text-white/45 uppercase">
+                [Direct Dispatch]
+              </p>
+
+              {/* Direct Email Copy Row */}
+              <div className="mt-4 flex flex-wrap items-center gap-3">
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-purple-300/25 bg-[#0d0a18]/80 px-4 py-2.5 font-mono text-xs text-purple-100 transition hover:border-purple-400/50 hover:text-white"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2.5 font-mono text-xs text-purple-100 transition hover:border-purple-400/50 hover:text-white"
                 >
                   <Mail className="h-3.5 w-3.5 text-pink-400" aria-hidden="true" />
                   <span>{PROFILE.email}</span>
@@ -286,7 +252,7 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    className="inline-flex items-center gap-2 rounded-full border border-pink-400/35 bg-gradient-to-r from-purple-600/25 to-pink-600/25 px-4 py-2.5 font-mono text-xs font-medium text-white transition hover:border-pink-400/65 hover:from-purple-600/40 hover:to-pink-600/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-pink-400/35 bg-gradient-to-r from-purple-600/25 to-pink-600/25 px-4 py-2.5 font-mono text-xs font-medium text-white transition hover:border-pink-400/65 hover:from-purple-600/40 hover:to-pink-600/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
                   >
                     {copied ? (
                       <>
@@ -310,32 +276,36 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
               </div>
             </div>
 
-            {/* Social Links */}
-            <div className="mt-10 flex flex-wrap gap-3">
-              {PROFILE.socials.map((social) => (
-                <a
-                  key={social.id}
-                  href={social.href}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 font-mono text-xs text-slate-300 transition hover:border-purple-400/40 hover:text-white"
-                >
-                  <span>{social.label}</span>
-                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                </a>
-              ))}
+            {/* 4 Hairline Social Rows (GitHub, Facebook, Instagram, Zalo) */}
+            <div className="mt-8">
+              <p className="mb-3 font-mono text-[11px] tracking-widest text-white/45 uppercase">
+                {t(TRANSLATIONS.contact.socialsLabel)}
+              </p>
+              <div className="border-b border-white/12">
+                {PROFILE.socials.map((social) => (
+                  <a
+                    key={social.id}
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="swiss-table-row group flex items-center justify-between px-2 py-3 text-sm transition"
+                  >
+                    <span className="font-sans font-semibold text-white group-hover:text-pink-200">
+                      {social.label}
+                    </span>
+                    <span className="inline-flex items-center gap-2 font-mono text-xs text-white/55 group-hover:text-white">
+                      <span>{social.handle}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-pink-300" aria-hidden="true" />
+                    </span>
+                  </a>
+                ))}
+              </div>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Right Glassmorphic Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.97 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: false, amount: 0.2 }}
-            transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-7"
-          >
-            <div className="glass-card mystical-glow rounded-3xl p-6 sm:p-8">
+          {/* Right Column: Studio Inquiry Form */}
+          <div className="py-6 lg:col-span-7 lg:py-8 lg:pl-8">
+            <div className="glass-card rounded-3xl border-white/15 p-6 sm:p-8">
               {isSubmitted ? (
                 <div className="flex flex-col items-center justify-center py-10 text-center">
                   <div className="flex h-14 w-14 items-center justify-center rounded-full border border-emerald-400/35 bg-emerald-500/15 text-emerald-300">
@@ -350,7 +320,7 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="mt-6 rounded-full border border-purple-300/30 bg-white/5 px-5 py-2.5 font-mono text-xs font-medium text-purple-100 transition hover:border-pink-400/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+                    className="mt-6 cursor-pointer rounded-full border border-white/20 bg-white/5 px-5 py-2.5 font-mono text-xs font-medium text-purple-100 transition hover:border-pink-400/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
                   >
                     {t(TRANSLATIONS.contact.sendAnother)}
                   </button>
@@ -372,7 +342,7 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder={t(TRANSLATIONS.contact.formNamePlaceholder)}
-                        className="w-full rounded-2xl border border-purple-300/20 bg-[#06050b]/80 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-pink-400/60 focus:outline-none focus:ring-2 focus:ring-pink-400/20"
+                        className="w-full rounded-2xl border border-white/15 bg-[#06050b]/85 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-pink-400/60 focus:outline-none focus:ring-2 focus:ring-pink-400/20"
                       />
                     </div>
 
@@ -390,7 +360,7 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder={t(TRANSLATIONS.contact.formEmailPlaceholder)}
-                        className="w-full rounded-2xl border border-purple-300/20 bg-[#06050b]/80 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-pink-400/60 focus:outline-none focus:ring-2 focus:ring-pink-400/20"
+                        className="w-full rounded-2xl border border-white/15 bg-[#06050b]/85 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-pink-400/60 focus:outline-none focus:ring-2 focus:ring-pink-400/20"
                       />
                     </div>
                   </div>
@@ -411,7 +381,7 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
                       placeholder={t(
                         TRANSLATIONS.contact.formMessagePlaceholder
                       )}
-                      className="w-full resize-none rounded-2xl border border-purple-300/20 bg-[#06050b]/80 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-pink-400/60 focus:outline-none focus:ring-2 focus:ring-pink-400/20"
+                      className="w-full resize-none rounded-2xl border border-white/15 bg-[#06050b]/85 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-pink-400/60 focus:outline-none focus:ring-2 focus:ring-pink-400/20"
                     />
                   </div>
 
@@ -429,7 +399,7 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 px-7 py-3.5 text-sm font-semibold text-white shadow-[0_0_28px_-4px_rgba(236,72,153,0.65)] transition hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 disabled:cursor-not-allowed disabled:opacity-65"
+                        className="cta-pill-contrast inline-flex cursor-pointer items-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold tracking-wide focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 disabled:cursor-not-allowed disabled:opacity-65"
                       >
                         <span>
                           {isSubmitting
@@ -443,11 +413,11 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
                 </form>
               )}
             </div>
-          </motion.div>
+          </div>
         </div>
 
-        {/* Minimalist Footer */}
-        <footer className="mt-20 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 sm:flex-row">
+        {/* Minimalist Studio Footer */}
+        <footer className="mt-10 flex flex-col items-center justify-between gap-4 pt-4 sm:flex-row">
           <p className="font-mono text-xs text-slate-400">
             {t(TRANSLATIONS.contact.copyright)}
           </p>
@@ -455,7 +425,7 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
           <button
             type="button"
             onClick={() => onReplayIntro?.()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-purple-300/20 bg-white/[0.03] px-3.5 py-1.5 font-mono text-xs text-slate-300 transition hover:border-pink-400/45 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 font-mono text-xs text-slate-300 transition hover:border-pink-400/45 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
           >
             <RotateCcw className="h-3 w-3 text-purple-300" aria-hidden="true" />
             <span>{t(TRANSLATIONS.contact.replayIntro)}</span>

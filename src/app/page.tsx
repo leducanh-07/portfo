@@ -4,14 +4,13 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { FloatingMiniPlayer } from '@/components/audio/FloatingMiniPlayer';
 import { MysticalBackdrop } from '@/components/background/MysticalBackdrop';
-import { SwarmIntro } from '@/components/intro/SwarmIntro';
+import { LiquidCurtainIntro } from '@/components/intro/LiquidCurtainIntro';
 import { Navbar } from '@/components/layout/Navbar';
 import { AboutSection } from '@/components/sections/AboutSection';
 import { ContactSection } from '@/components/sections/ContactSection';
 import { EntertainmentSection } from '@/components/sections/EntertainmentSection';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { LabSection } from '@/components/sections/LabSection';
-import { OpeningPortalStage } from '@/components/sections/OpeningPortalStage';
 import { ProjectsSection } from '@/components/sections/ProjectsSection';
 import { ServicesSection } from '@/components/sections/ServicesSection';
 import { TestimonialsSection } from '@/components/sections/TestimonialsSection';
@@ -84,19 +83,32 @@ export default function HomePage() {
         className="fixed left-0 right-0 top-0 z-50 h-[2.5px] bg-gradient-to-r from-purple-500 via-fuchsia-400 to-pink-500 shadow-[0_0_14px_rgba(236,72,153,0.85)]"
       />
       <MysticalBackdrop />
-      <SwarmIntro key={replayKey} replayKey={replayKey} />
+      <LiquidCurtainIntro key={replayKey} replayKey={replayKey} />
       <Navbar />
 
-      <main className="relative z-10">
-        <OpeningPortalStage />
+      <main className="relative z-10 mx-auto max-w-[1440px] lg:border-x lg:border-white/[0.06]">
         <HeroSection />
-        <ProjectsSection />
-        <ServicesSection />
-        <LabSection />
-        <AboutSection />
-        <TestimonialsSection />
-        <EntertainmentSection />
-        <ContactSection onReplayIntro={handleReplayIntro} />
+        <div className="swiss-section-divider">
+          <ProjectsSection />
+        </div>
+        <div className="swiss-section-divider">
+          <ServicesSection />
+        </div>
+        <div className="swiss-section-divider">
+          <LabSection />
+        </div>
+        <div className="swiss-section-divider">
+          <AboutSection />
+        </div>
+        <div className="swiss-section-divider">
+          <TestimonialsSection />
+        </div>
+        <div className="swiss-section-divider">
+          <EntertainmentSection />
+        </div>
+        <div className="swiss-section-divider">
+          <ContactSection onReplayIntro={handleReplayIntro} />
+        </div>
       </main>
 
       <FloatingMiniPlayer isMusicStageVisible={isMusicStageVisible} />

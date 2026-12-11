@@ -28,14 +28,28 @@ const SYNTH_CHORD_FREQS: Record<string, number[]> = {
 };
 
 function getWebAudioConstructor():
-  | (new () => globalThis.AudioContext)
+  | (new (contextOptions?: AudioContextOptions) => globalThis.AudioContext)
   | null {
   if (typeof window === 'undefined') return null;
   const w = window as unknown as {
-    AudioContext?: new () => globalThis.AudioContext;
-    webkitAudioContext?: new () => globalThis.AudioContext;
+    AudioContext?: new (
+      contextOptions?: AudioContextOptions
+    ) => globalThis.AudioContext;
+    webkitAudioContext?: new (
+      contextOptions?: AudioContextOptions
+    ) => globalThis.AudioContext;
   };
   return w.AudioContext ?? w.webkitAudioContext ?? null;
+}
+
+function shouldBypassWebAudioPipeline(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return (
+    window.matchMedia('(max-width: 767px)').matches ||
+    window.matchMedia('(pointer: coarse)').matches
+  );
 }
 
 export function AudioProvider({ children }: { children: React.ReactNode }) {
@@ -68,6 +82,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const hasEndedCurrentTrackRef = useRef<boolean>(false);
   const lastSeekWallMsRef = useRef<number>(0);
   const loadedAudioUrlRef = useRef<string | null>(null);
+  const pendingSeekTimeRef = useRef<number | null>(null);
   const playRequestIdRef = useRef<number>(0);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const analyserDataRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
@@ -181,6 +196,10 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   }, [stopFallbackTimer]);
 
   const ensureMediaAnalyser = useCallback((audio: HTMLAudioElement) => {
+    if (shouldBypassWebAudioPipeline()) {
+      return;
+    }
+
     if (mediaSourceBoundRef.current) {
       if (
         mediaWebAudioRef.current &&
@@ -195,7 +214,12 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     if (!AudioConstructor) return;
 
     try {
-      const ctx = new AudioConstructor();
+      let ctx: globalThis.AudioContext;
+      try {
+        ctx = new AudioConstructor({ latencyHint: 'playback' });
+      } catch {
+        ctx = new AudioConstructor();
+      }
       const source = ctx.createMediaElementSource(audio);
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 1024;
@@ -344,14 +368,17 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         if (loadedAudioUrlRef.current !== track.audioUrl) {
           loadedAudioUrlRef.current = track.audioUrl;
           audio.src = track.audioUrl;
-          audio.load();
         }
         audio.volume = getEffectiveVolume();
-        if (Math.abs(audio.currentTime - currentTimeRef.current) > 0.15) {
+        if (
+          pendingSeekTimeRef.current !== null &&
+          audio.readyState >= 1
+        ) {
           try {
-            audio.currentTime = currentTimeRef.current;
+            audio.currentTime = pendingSeekTimeRef.current;
+            pendingSeekTimeRef.current = null;
           } catch {
-            // Ignore if metadata is not yet loaded
+            // Ignore if metadata is not yet ready
           }
         }
 
@@ -367,7 +394,14 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         if (requestId !== playRequestIdRef.current || !isPlayingRef.current) {
           return;
         }
-      } catch {
+      } catch (err) {
+        if ((err as { name?: string } | null)?.name === 'AbortError') {
+          if (requestId === playRequestIdRef.current) {
+            isPlayingRef.current = false;
+            setIsPlaying(false);
+          }
+          return;
+        }
         // Autoplay blocked, unsupported codec, or jsdom failure -> fallback seamlessly
         if (requestId !== playRequestIdRef.current || !isPlayingRef.current) {
           return;
@@ -412,6 +446,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
 
       currentTimeRef.current = 0;
       setCurrentTime(0);
+      pendingSeekTimeRef.current = null;
 
       durationRef.current = nextTrackItem.duration;
       setDuration(nextTrackItem.duration);
@@ -428,11 +463,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         if (audioRef.current) {
           loadedAudioUrlRef.current = nextTrackItem.audioUrl;
           audioRef.current.src = nextTrackItem.audioUrl;
-          try {
-            audioRef.current.load();
-          } catch {
-            // Ignore
-          }
         }
       }
 
@@ -514,9 +544,12 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       try {
         if (audio.readyState >= 1) {
           audio.currentTime = clamped;
+          pendingSeekTimeRef.current = null;
+        } else {
+          pendingSeekTimeRef.current = clamped;
         }
       } catch {
-        // Ignore seek errors before metadata load
+        pendingSeekTimeRef.current = clamped;
       }
     }
   }, []);
@@ -566,7 +599,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     if (typeof Audio === 'undefined') return;
 
     const audio = new Audio();
-    audio.preload = 'metadata';
+    audio.crossOrigin = 'anonymous';
+    audio.preload = shouldBypassWebAudioPipeline() ? 'none' : 'metadata';
     audio.volume = getEffectiveVolume();
     audioRef.current = audio;
 
@@ -576,6 +610,19 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       audio.src = initialTrack.audioUrl;
     }
 
+    const applyPendingSeekIfNeeded = () => {
+      const target = pendingSeekTimeRef.current;
+      if (target === null) return;
+      if (Number.isFinite(audio.duration) && target < audio.duration) {
+        try {
+          audio.currentTime = target;
+        } catch {
+          // Ignore seek errors before ready
+        }
+      }
+      pendingSeekTimeRef.current = null;
+    };
+
     const onLoadedMetadata = () => {
       const activeTrack = TRACKS[currentTrackIndexRef.current];
       if (!activeTrack?.audioUrl) return;
@@ -583,13 +630,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         durationRef.current = audio.duration;
         setDuration(audio.duration);
       }
-      if (currentTimeRef.current > 0 && currentTimeRef.current < audio.duration) {
-        try {
-          audio.currentTime = currentTimeRef.current;
-        } catch {
-          // Ignore
-        }
-      }
+      applyPendingSeekIfNeeded();
     };
 
     const onTimeUpdate = () => {
@@ -605,18 +646,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     const onCanPlay = () => {
       const activeTrack = TRACKS[currentTrackIndexRef.current];
       if (!activeTrack?.audioUrl || isUsingFallbackRef.current) return;
-      if (
-        currentTimeRef.current > 0 &&
-        Math.abs(audio.currentTime - currentTimeRef.current) > 0.25 &&
-        Number.isFinite(audio.duration) &&
-        currentTimeRef.current < audio.duration
-      ) {
-        try {
-          audio.currentTime = currentTimeRef.current;
-        } catch {
-          // Ignore seek errors before ready
-        }
-      }
+      applyPendingSeekIfNeeded();
     };
 
     const onEnded = () => {
@@ -669,15 +699,22 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     };
   }, [getEffectiveVolume, startFallbackPlayback, stopFallbackTimer, stopSynth]);
 
-  // High-frequency (~30fps) rAF sync loop so scrubber and Apple Music word lyrics track audio smoothly
+  const hasLyrics = currentTrack.lrcLyrics.trim().length > 0;
+
+  // Throttled rAF sync loop: 33ms for synced desktop lyrics, 100ms mobile lyrics, 250ms Remix progress
   useEffect(() => {
     if (!isPlaying || isUsingFallback || typeof window === 'undefined') return;
 
     let rafId = 0;
     let lastSyncMs = 0;
+    const syncIntervalMs = !hasLyrics
+      ? 250
+      : shouldBypassWebAudioPipeline()
+        ? 100
+        : 33;
 
     const tick = (nowMs: number) => {
-      if (nowMs - lastSyncMs >= 33) {
+      if (nowMs - lastSyncMs >= syncIntervalMs) {
         lastSyncMs = nowMs;
         const audio = audioRef.current;
         if (
@@ -705,7 +742,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         window.cancelAnimationFrame(rafId);
       }
     };
-  }, [isPlaying, isUsingFallback]);
+  }, [hasLyrics, isPlaying, isUsingFallback]);
 
   const lrcLines = useMemo(
     () => parseLrc(currentTrack.lrcLyrics),

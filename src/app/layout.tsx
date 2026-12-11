@@ -69,18 +69,19 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Duc Anh — Creative Developer & UI Engineer',
+    default: 'Duc Anh — Software Engineer & Full-Stack Developer',
     template: '%s | Duc Anh',
   },
   description:
-    'Personal portfolio of Duc Anh — dark mystical editorial web experiences, interactive motion, and synced-lyrics audio craft.',
+    'Software engineering portfolio of Duc Anh — resilient full-stack systems, cloud architecture, TypeScript design tokens, and real-time audio experiences.',
   keywords: [
     'Duc Anh',
-    'Creative Developer',
-    'UI Engineer',
+    'Software Engineer',
+    'Full-Stack Developer',
+    'Cloud Systems',
     'Next.js',
+    'TypeScript',
     'Portfolio',
-    'Frontend Engineer',
     'Vietnam',
   ],
   authors: [{ name: 'Duc Anh' }],
@@ -90,19 +91,22 @@ export const metadata: Metadata = {
     alternateLocale: ['vi_VN'],
     url: siteUrl,
     siteName: 'Duc Anh Portfolio',
-    title: 'Duc Anh — Creative Developer & UI Engineer',
+    title: 'Duc Anh — Software Engineer & Full-Stack Developer',
     description:
-      'Dark mystical editorial web experiences, interactive motion, and synced-lyrics audio craft.',
+      'Resilient full-stack web applications, backend systems, and modern interface engineering.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Duc Anh — Creative Developer & UI Engineer',
+    title: 'Duc Anh — Software Engineer & Full-Stack Developer',
     description:
-      'Dark mystical editorial web experiences, interactive motion, and synced-lyrics audio craft.',
+      'Resilient full-stack web applications, backend systems, and modern interface engineering.',
   },
   robots: {
     index: true,
     follow: true,
+  },
+  other: {
+    'darkreader-lock': '',
   },
 };
 
@@ -114,9 +118,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`dark ${anton.variable} ${barlowCondensed.variable} ${cormorantGaramond.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} ${syne.variable}`}
     >
-      <body className="bg-[#050408] text-slate-100 antialiased selection:bg-purple-500/30 selection:text-fuchsia-100">
+      <body
+        suppressHydrationWarning
+        className="bg-[#050408] text-slate-100 antialiased selection:bg-purple-500/30 selection:text-fuchsia-100"
+      >
         <LanguageProvider>
           <AudioProvider>{children}</AudioProvider>
         </LanguageProvider>

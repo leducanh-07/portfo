@@ -277,4 +277,123 @@ describe('AudioContext', () => {
     expect(screen.getByTestId('is-playing')).toHaveTextContent('false');
     expect(screen.getByTestId('is-fallback')).toHaveTextContent('false');
   });
+
+  it('does not trigger synth drone fallback on AbortError and avoids mid-playback onCanPlay currentTime rewind', async () => {
+    const playSpy = vi
+      .spyOn(window.HTMLMediaElement.prototype, 'play')
+      .mockRejectedValueOnce(new DOMException('Interrupted', 'AbortError'))
+      .mockResolvedValue(undefined);
+
+    const createdAudios: HTMLAudioElement[] = [];
+    const OriginalAudio = globalThis.Audio;
+    class TrackingAudio extends OriginalAudio {
+      constructor(src?: string) {
+        super(src);
+        createdAudios.push(this);
+      }
+    }
+    vi.stubGlobal('Audio', TrackingAudio);
+
+    try {
+      render(
+        <AudioProvider>
+          <AudioProbe />
+        </AudioProvider>
+      );
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+        await Promise.resolve();
+      });
+
+      // AbortError never triggers harsh synth fallback
+      expect(screen.getByTestId('is-fallback')).toHaveTextContent('false');
+
+      // Now play cleanly and simulate mid-playback canplay event
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+        await Promise.resolve();
+      });
+      expect(playSpy).toHaveBeenCalledTimes(2);
+
+      const audioEl = createdAudios[0];
+      expect(audioEl).toBeDefined();
+      Object.defineProperty(audioEl, 'duration', { value: 151, configurable: true });
+      let currentTimeValue = 42.5;
+      const currentTimeSetter = vi.fn((val: number) => {
+        currentTimeValue = val;
+      });
+      Object.defineProperty(audioEl, 'currentTime', {
+        get: () => currentTimeValue,
+        set: currentTimeSetter,
+        configurable: true,
+      });
+
+      fireEvent(audioEl, new Event('canplay'));
+      expect(currentTimeSetter).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('bypasses Web Audio createMediaElementSource pipeline on mobile viewports', async () => {
+    const originalMatchMedia = window.matchMedia;
+    const createSourceSpy = vi.fn();
+
+    vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      configurable: true,
+      value: (query: string) => ({
+        matches: query.includes('max-width: 767px'),
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+    vi.stubGlobal(
+      'AudioContext',
+      class MockAudioContext {
+        state = 'running';
+        destination = {};
+        createMediaElementSource = createSourceSpy;
+        createAnalyser() {
+          return {
+            fftSize: 1024,
+            frequencyBinCount: 512,
+            connect: vi.fn(),
+          };
+        }
+        close = vi.fn().mockResolvedValue(undefined);
+      }
+    );
+
+    try {
+      render(
+        <AudioProvider>
+          <AudioProbe />
+        </AudioProvider>
+      );
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+        await Promise.resolve();
+      });
+
+      expect(screen.getByTestId('is-playing')).toHaveTextContent('true');
+      expect(screen.getByTestId('is-fallback')).toHaveTextContent('false');
+      expect(createSourceSpy).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+      Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        configurable: true,
+        value: originalMatchMedia,
+      });
+    }
+  });
 });

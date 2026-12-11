@@ -86,6 +86,10 @@ export function useDesktopWidth(): boolean {
   return useMediaQuery('(min-width: 640px)', true);
 }
 
+export function useIsMobileViewport(): boolean {
+  return useMediaQuery('(max-width: 767px)', false);
+}
+
 export function useContinuous3DStream(
   options: UseContinuous3DStreamOptions
 ): UseContinuous3DStreamReturn {

@@ -9,6 +9,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { TRANSLATIONS } from '@/data/translations';
 import {
   useFinePointer,
+  useIsMobileViewport,
   usePrefersReducedMotion,
 } from '@/hooks/useContinuous3DStream';
 import { gsap, useGSAP } from '@/lib/gsapClient';
@@ -21,6 +22,7 @@ export function OpeningPortalStage({
   const { isPlaying, togglePlay } = useAudio();
   const prefersReducedMotion = usePrefersReducedMotion();
   const isFinePointer = useFinePointer();
+  const isMobile = useIsMobileViewport();
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const portalRigRef = useRef<HTMLDivElement | null>(null);
@@ -40,7 +42,7 @@ export function OpeningPortalStage({
 
       const mm = gsap.matchMedia();
 
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
         const scrollTriggerConfig = {
           trigger: section,
           start: 'top top',
@@ -136,12 +138,12 @@ export function OpeningPortalStage({
       aria-label={t(TRANSLATIONS.portal.stageAria)}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`relative flex min-h-[94svh] sm:min-h-[100svh] flex-col items-center justify-center overflow-x-clip overflow-y-hidden px-4 pb-10 pt-24 ${className}`}
+      className={`relative flex min-h-[70svh] md:min-h-[100svh] flex-col items-center justify-center overflow-x-clip overflow-y-hidden px-4 pb-10 pt-20 md:pt-24 ${className}`}
     >
-      {/* Nocturnal Aurora Horizon Arc + 3D Perspective Depth Grid Floor */}
+      {/* Nocturnal Aurora Horizon Arc + 3D Perspective Depth Grid Floor (Desktop Only) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[56vh] max-h-[520px] overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 hidden h-[56vh] max-h-[520px] overflow-hidden md:block"
       >
         <div className="portal-horizon-arc absolute inset-x-0 bottom-10 h-[340px] w-full opacity-90" />
         <div className="absolute inset-x-[-12%] bottom-[-8%] flex h-[320px] justify-center">
@@ -177,10 +179,10 @@ export function OpeningPortalStage({
             </p>
           </div>
 
-          {/* 3D Interlocking Orbital Gyroscope */}
+          {/* 3D Interlocking Orbital Gyroscope (Desktop Only) */}
           <div
             aria-hidden="true"
-            className="preserve-3d pointer-events-none absolute inset-0 flex items-center justify-center"
+            className="preserve-3d pointer-events-none absolute inset-0 hidden items-center justify-center md:flex"
           >
             {/* Ring A */}
             <div
@@ -240,7 +242,7 @@ export function OpeningPortalStage({
                       key={`${monolithLabel}-${idx}`}
                       className="inline-block overflow-hidden align-bottom pt-[0.16em] -mt-[0.16em] pb-[0.12em] -mb-[0.12em]"
                     >
-                      {prefersReducedMotion ? (
+                      {prefersReducedMotion || isMobile ? (
                         <span className="text-monolith-sheen inline-block">
                           {char}
                         </span>

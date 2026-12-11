@@ -13,6 +13,7 @@ import { AudioVisualizerCanvas } from '@/components/audio/AudioVisualizerCanvas'
 import { SyncedLyricsPanel } from '@/components/audio/SyncedLyricsPanel';
 import { Navbar } from '@/components/layout/Navbar';
 import { AboutSection } from '@/components/sections/AboutSection';
+import { EntertainmentSection } from '@/components/sections/EntertainmentSection';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { LabSection } from '@/components/sections/LabSection';
 import { OpeningPortalStage } from '@/components/sections/OpeningPortalStage';
@@ -342,10 +343,10 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
       screen.queryByText(/Drag, click side cards, or use arrow keys/i)
     ).not.toBeInTheDocument();
 
-    const firstCard = screen.getByText('Aurora Soundstage').closest('article')!;
-    const secondCard = screen.getByText('Nocturne Atelier').closest('article')!;
-    const thirdCard = screen.getByText('Swarm Choreography').closest('article')!;
-    const fourthCard = screen.getByText('Velvet Telemetry').closest('article')!;
+    const firstCard = screen.getByText('CloudPulse Monitor').closest('article')!;
+    const secondCard = screen.getByText('EduFlow LMS').closest('article')!;
+    const thirdCard = screen.getByText('NexusAI Docs Copilot').closest('article')!;
+    const fourthCard = screen.getByText('ShopCore Commerce').closest('article')!;
 
     // Center vs flanking continuous Coverflow depth transforms
     expect(firstCard).toHaveAttribute('data-coverflow-offset', '0');
@@ -427,7 +428,7 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
 
     fireEvent.click(flipButton);
     expect(flipContainer.style.transform).toBe('rotateY(180deg)');
-    expect(within(thirdCard).getByText('The Challenge')).toBeInTheDocument();
+    expect(within(thirdCard).getByText('Engineering Challenge')).toBeInTheDocument();
 
     fireEvent.click(within(thirdCard).getByRole('button', { name: /front view/i }));
     expect(flipContainer.style.transform).toBe('rotateY(0deg)');
@@ -440,9 +441,7 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
   });
 
-  it('ServicesSection orbits continuous 3D prism faces without nav bars, pauses on hover, and responds to rail clicks, drag, and arrow keys', () => {
-    vi.useFakeTimers();
-
+  it('ServicesSection Split-Pane toggles active hairline row via hover, click, and ArrowUp/ArrowDown and syncs Sticky Particle Preview Stage', () => {
     render(
       <LanguageProvider>
         <ServicesSection />
@@ -451,8 +450,9 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
 
     const stage = screen.getByTestId('services-prism-stage');
     const rail = screen.getByTestId('services-pillars-rail');
+    const counter = screen.getByTestId('services-index-counter');
 
-    expect(stage).toHaveClass('stage-3d-deep', 'touch-pan-y');
+    expect(screen.getByTestId('services-particle-canvas')).toBeInTheDocument();
 
     // Removed nav bars & status pills
     expect(screen.queryByTestId('services-orbit-status')).not.toBeInTheDocument();
@@ -463,60 +463,31 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
       })
     ).not.toBeInTheDocument();
 
-    const prismCards = Array.from(stage.querySelectorAll('article'));
-    expect(prismCards).toHaveLength(4);
-    expect(prismCards[0]).toHaveAttribute('aria-hidden', 'false');
-    expect(prismCards[0].style.transform).toContain('rotateY(0deg)');
-    expect(prismCards[1]).toHaveAttribute('aria-hidden', 'true');
-    expect(prismCards[1].style.transform).toContain('rotateY(44deg)');
+    const railButtons = within(rail).getAllByRole('button');
+    expect(railButtons).toHaveLength(4);
+    expect(railButtons[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(counter).toHaveTextContent('01');
 
-    // Hover brake pauses continuous orbit
-    fireEvent.mouseEnter(stage);
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
-    const frozenTransform = prismCards[0].style.transform;
-    act(() => {
-      vi.advanceTimersByTime(400);
-    });
-    expect(prismCards[0].style.transform).toBe(frozenTransform);
-    fireEvent.mouseLeave(stage);
+    // Hover switches active capability to index 1
+    fireEvent.mouseEnter(railButtons[1]);
+    expect(railButtons[1]).toHaveAttribute('aria-pressed', 'true');
+    expect(counter).toHaveTextContent('02');
+    expect(within(stage).getByText('Cloud & Backend Systems')).toBeInTheDocument();
 
-    // Rail hover + click rotates prism face 03 to front and holds it centered
-    const audioPillarBtn = within(rail).getByRole('button', {
-      name: /Interactive Web Audio & DSP/i,
-    });
-    fireEvent.mouseEnter(rail);
-    fireEvent.click(audioPillarBtn);
-    expect(audioPillarBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(prismCards[2]).toHaveAttribute('aria-hidden', 'false');
-    act(() => {
-      vi.advanceTimersByTime(1400);
-    });
-    expect(prismCards[2].style.transform).toContain('rotateY(0deg)');
-    fireEvent.mouseLeave(rail);
+    // Click switches active capability to index 2
+    fireEvent.click(railButtons[2]);
+    expect(railButtons[2]).toHaveAttribute('aria-pressed', 'true');
+    expect(counter).toHaveTextContent('03');
+    expect(within(stage).getByText('AI Integration & Data Pipelines')).toBeInTheDocument();
 
-    // Swipe left advances to 04
-    fireEvent(
-      stage,
-      new MouseEvent('pointerdown', { bubbles: true, clientX: 400 })
-    );
-    fireEvent(
-      stage,
-      new MouseEvent('pointerup', { bubbles: true, clientX: 300 })
-    );
-    expect(prismCards[3]).toHaveAttribute('aria-hidden', 'false');
-
-    // Keyboard ArrowRight / ArrowLeft
-    fireEvent.keyDown(stage, { key: 'ArrowRight' });
-    expect(prismCards[0]).toHaveAttribute('aria-hidden', 'false');
-    fireEvent.keyDown(stage, { key: 'ArrowLeft' });
-    expect(prismCards[3]).toHaveAttribute('aria-hidden', 'false');
+    // Keyboard ArrowDown / ArrowUp inside rail
+    fireEvent.keyDown(rail, { key: 'ArrowDown' });
+    expect(railButtons[3]).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(rail, { key: 'ArrowUp' });
+    expect(railButtons[2]).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('LabSection fans 5 poker-hand cards continuously without nav bars, pops on hover, and syncs lab-readout-console via click, drag, and arrows', () => {
-    vi.useFakeTimers();
-
+  it('LabSection Interactive Shader Playground toggles 4 modes, overlays intensity range slider cleanly, and syncs card deck + readout console', () => {
     render(
       <LanguageProvider>
         <LabSection />
@@ -524,72 +495,40 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
     );
 
     const deck = screen.getByTestId('lab-poker-deck');
+    const bar = screen.getByTestId('lab-playground-bar');
     const consoleEl = screen.getByTestId('lab-readout-console');
+    expect(screen.getByTestId('lab-shader-canvas')).toBeInTheDocument();
 
-    expect(deck).toHaveClass('stage-3d-deep', 'touch-pan-y');
+    // Overlay range slider follows GEMINI.md full-width rule
+    const slider = within(bar).getByTestId('lab-intensity-slider');
+    expect(slider).toHaveClass('absolute', 'inset-0', 'h-full', 'w-full');
 
-    // Removed nav bars & status pills
-    expect(screen.queryByTestId('lab-spotlight-status')).not.toBeInTheDocument();
-    expect(screen.queryByText(/Auto-Spotlight|Paused/i)).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', {
-        name: /Previous experiment|Next experiment/i,
-      })
-    ).not.toBeInTheDocument();
-
-    const cards = within(deck).getAllByRole('button');
+    const cards = Array.from(
+      deck.querySelectorAll('button[data-lab-card="true"]')
+    ) as HTMLButtonElement[];
     expect(cards).toHaveLength(5);
 
     // Default active card is index 2
     expect(cards[2]).toHaveAttribute('aria-pressed', 'true');
-    expect(cards[2].style.zIndex).toBe('40');
-    expect(cards[2].style.transform).toContain('translate3d(0px, -18px, 104px)');
-    expect(cards[0].style.transform).toContain('rotateZ(-17deg)');
-    expect(within(consoleEl).getByText('Dual-Engine LRC & Synth')).toBeInTheDocument();
+    expect(within(consoleEl).getByText('Hybrid Vector & BM25 RAG')).toBeInTheDocument();
 
-    // Hovering a card brakes stream & pops it forward in Z-space
-    fireEvent.mouseEnter(cards[2]);
-    expect(cards[2].style.zIndex).toBe('45');
-    expect(cards[2].style.transform).toContain('translate3d(0px, -24px, 136px)');
-    fireEvent.mouseLeave(deck);
-    expect(cards[2].style.zIndex).toBe('40');
+    // Switch shader mode to Warp and adjust intensity to 100% -> increases perspective rotation/warp
+    fireEvent.click(within(bar).getByTestId('lab-mode-warp'));
+    fireEvent.change(slider, { target: { value: '100' } });
+    expect(within(bar).getByTestId('lab-intensity-value')).toHaveTextContent('100%');
+    expect(cards[0].style.transform).not.toContain('rotateZ(0deg)');
 
     // Click card 01
-    fireEvent.click(within(deck).getByTestId('lab-card-editorial-wireframe-grid'));
+    fireEvent.click(within(deck).getByTestId('lab-card-postgres-zero-downtime'));
     expect(cards[0]).toHaveAttribute('aria-pressed', 'true');
-    expect(within(consoleEl).getByText('Editorial Wireframe Grid')).toBeInTheDocument();
-    expect(within(consoleEl).getByText('LCP < 0.8s')).toBeInTheDocument();
-    act(() => {
-      vi.advanceTimersByTime(900);
-    });
-
-    // Pointer drag scrub moves cards along arc
-    const firstBeforeDrag = cards[0].style.transform;
-    fireEvent(
-      deck,
-      new MouseEvent('pointerdown', { bubbles: true, clientX: 400 })
-    );
-    fireEvent(
-      deck,
-      new MouseEvent('pointermove', { bubbles: true, clientX: 290 })
-    );
-    expect(cards[0].style.transform).not.toBe(firstBeforeDrag);
-    fireEvent(
-      deck,
-      new MouseEvent('pointerup', { bubbles: true, clientX: 290 })
-    );
+    expect(within(consoleEl).getByText('Zero-Downtime DB Indexing')).toBeInTheDocument();
+    expect(within(consoleEl).getByText('Query < 18ms')).toBeInTheDocument();
 
     // Keyboard ArrowRight / ArrowLeft
-    const activeBeforeArrow = cards.findIndex(
-      (c) => c.getAttribute('aria-pressed') === 'true'
-    );
     fireEvent.keyDown(deck, { key: 'ArrowRight' });
-    expect(cards[(activeBeforeArrow + 1) % 5]).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    expect(cards[1]).toHaveAttribute('aria-pressed', 'true');
     fireEvent.keyDown(deck, { key: 'ArrowLeft' });
-    expect(cards[activeBeforeArrow]).toHaveAttribute('aria-pressed', 'true');
+    expect(cards[0]).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('TestimonialsSection renders continuous 3D perspective ribbon with marquee-edge-mask, hover brake, drag scrub, flanking click, and Arrow keys', () => {
@@ -709,29 +648,30 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
 
       // Hero Impact Strip keeps final metric values without resetting to 0
       const strip = screen.getByTestId('hero-impact-strip');
-      expect(within(strip).getByText('24+')).toBeInTheDocument();
-      expect(within(strip).getByText('60fps')).toBeInTheDocument();
+      expect(within(strip).getByText('18+')).toBeInTheDocument();
+      expect(within(strip).getByText('99.9%')).toBeInTheDocument();
 
       // Projects Coverflow flattens rotations & blur while allowing ArrowRight navigation
       const projectsStage = screen.getByTestId('projects-coverflow-stage');
-      const nocturneCard = screen.getByText('Nocturne Atelier').closest('article')!;
-      expect(nocturneCard.style.transform).toContain('rotateY(0deg)');
-      expect(nocturneCard.style.filter).toBe('blur(0px)');
-      expect(nocturneCard.style.transition).toBe('none');
+      const eduCard = screen.getByText('EduFlow LMS').closest('article')!;
+      expect(eduCard.style.transform).toContain('rotateY(0deg)');
+      expect(eduCard.style.filter).toBe('blur(0px)');
+      expect(eduCard.style.transition).toBe('none');
       fireEvent.keyDown(projectsStage, { key: 'ArrowRight' });
-      expect(nocturneCard).toHaveAttribute('data-coverflow-offset', '0');
+      expect(eduCard).toHaveAttribute('data-coverflow-offset', '0');
 
-      // Services Prism hides back faces cleanly and supports ArrowRight
-      const serviceStage = screen.getByTestId('services-prism-stage');
-      const serviceCards = Array.from(serviceStage.querySelectorAll('article'));
-      expect(serviceCards[1].style.opacity).toBe('0');
-      expect(serviceCards[0].style.transition).toBe('none');
-      fireEvent.keyDown(serviceStage, { key: 'ArrowRight' });
-      expect(serviceCards[1]).toHaveAttribute('aria-hidden', 'false');
+      // Services Split-Pane renders static particle canvas & supports ArrowDown
+      const servicesRail = screen.getByTestId('services-pillars-rail');
+      const railButtons = within(servicesRail).getAllByRole('button');
+      expect(screen.getByTestId('services-particle-canvas')).toBeInTheDocument();
+      fireEvent.keyDown(servicesRail, { key: 'ArrowDown' });
+      expect(railButtons[1]).toHaveAttribute('aria-pressed', 'true');
 
       // Lab Deck flattens 3D tilt while allowing ArrowRight
       const labDeck = screen.getByTestId('lab-poker-deck');
-      const labCards = within(labDeck).getAllByRole('button');
+      const labCards = Array.from(
+        labDeck.querySelectorAll('button[data-lab-card="true"]')
+      ) as HTMLButtonElement[];
       expect(labCards[2].style.transform).toContain('rotateZ(0deg) rotateY(0deg)');
       expect(labCards[2].style.transition).toBe('none');
       fireEvent.keyDown(labDeck, { key: 'ArrowRight' });
@@ -850,11 +790,11 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
 
     const kb = screen.getByTestId('skill-keyboard-3d');
     const tsBtn = within(kb).getByRole('button', { name: /TypeScript/i });
-    const framerBtn = within(kb).getByRole('button', { name: /Framer Motion/i });
+    const dockerBtn = within(kb).getByRole('button', { name: /Docker/i });
 
-    fireEvent.click(framerBtn);
-    expect(framerBtn).toHaveAttribute('data-selected', 'true');
-    expect(within(kb).getByText(/Spring physics/i)).toBeInTheDocument();
+    fireEvent.click(dockerBtn);
+    expect(dockerBtn).toHaveAttribute('data-selected', 'true');
+    expect(within(kb).getByText(/Reproducible multi-stage/i)).toBeInTheDocument();
 
     // Real keydown 't' selects TypeScript
     fireEvent.keyDown(window, { key: 't' });
@@ -864,7 +804,7 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
     // Typing inside an input does not steal keyboard shortcuts
     const input = screen.getByLabelText('Other field');
     input.focus();
-    fireEvent.keyDown(input, { key: 'f' });
+    fireEvent.keyDown(input, { key: 'd' });
     expect(tsBtn).toHaveAttribute('data-selected', 'true');
   });
 
@@ -886,7 +826,7 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     expect(dialog).toHaveClass('overflow-y-auto');
-    expect(within(dialog).getByText(/DUC ANH \/\/ DEV RECEIPT/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/DUC ANH \/\/ DEV PROFILE/i)).toBeInTheDocument();
     expect(within(dialog).getByText(/Earrings — Malcolm Todd/i)).toBeInTheDocument();
 
     fireEvent.click(within(dialog).getByRole('button', { name: /close receipt/i }));
@@ -898,61 +838,20 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
     );
   });
 
-  it('LabSection regression (Bug 1): swiping on deck background does not swallow subsequent card activation', async () => {
-    render(
-      <LanguageProvider>
-        <LabSection />
-      </LanguageProvider>
-    );
-
-    const deck = screen.getByTestId('lab-poker-deck');
-    const cards = within(deck).getAllByRole('button');
-    expect(cards[2]).toHaveAttribute('aria-pressed', 'true');
-
-    // Swipe on deck stage background (not on a card button)
-    fireEvent(deck, new MouseEvent('pointerdown', { bubbles: true, clientX: 400 }));
-    fireEvent(deck, new MouseEvent('pointerup', { bubbles: true, clientX: 300 }));
-    expect(cards[3]).toHaveAttribute('aria-pressed', 'true');
-
-    // Allow trailing-click suppression macrotask to settle, then click card 0
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-    const firstCard = within(deck).getByTestId('lab-card-editorial-wireframe-grid');
-    fireEvent.click(firstCard);
-    expect(firstCard).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  it('3D Showcases regression (Bug 2): pointercancel never advances slides in ProjectsSection, ServicesSection, LabSection, or TestimonialsSection', () => {
+  it('3D Showcases regression (Bug 2): pointercancel never advances slides in ProjectsSection or TestimonialsSection', () => {
     render(
       <LanguageProvider>
         <ProjectsSection />
-        <ServicesSection />
-        <LabSection />
         <TestimonialsSection />
       </LanguageProvider>
     );
 
     // ProjectsSection
     const projectsStage = screen.getByTestId('projects-coverflow-stage');
-    const firstProject = screen.getByText('Aurora Soundstage').closest('article')!;
+    const firstProject = screen.getByText('CloudPulse Monitor').closest('article')!;
     fireEvent(projectsStage, new MouseEvent('pointerdown', { bubbles: true, clientX: 300 }));
     fireEvent(projectsStage, new MouseEvent('pointercancel', { bubbles: true, clientX: 0 }));
     expect(firstProject).toHaveAttribute('data-coverflow-offset', '0');
-
-    // ServicesSection
-    const servicesStage = screen.getByTestId('services-prism-stage');
-    const serviceCards = Array.from(servicesStage.querySelectorAll('article'));
-    fireEvent(servicesStage, new MouseEvent('pointerdown', { bubbles: true, clientX: 300 }));
-    fireEvent(servicesStage, new MouseEvent('pointercancel', { bubbles: true, clientX: 0 }));
-    expect(serviceCards[0]).toHaveAttribute('aria-hidden', 'false');
-
-    // LabSection
-    const labDeck = screen.getByTestId('lab-poker-deck');
-    const labCards = within(labDeck).getAllByRole('button');
-    fireEvent(labDeck, new MouseEvent('pointerdown', { bubbles: true, clientX: 300 }));
-    fireEvent(labDeck, new MouseEvent('pointercancel', { bubbles: true, clientX: 0 }));
-    expect(labCards[2]).toHaveAttribute('aria-pressed', 'true');
 
     // TestimonialsSection
     const testiDeck = screen.getByTestId('testimonials-deck');
@@ -960,31 +859,6 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
     fireEvent(testiDeck, new MouseEvent('pointerdown', { bubbles: true, clientX: 300 }));
     fireEvent(testiDeck, new MouseEvent('pointercancel', { bubbles: true, clientX: 0 }));
     expect(testiCards[0]).toHaveAttribute('aria-hidden', 'false');
-  });
-
-  it('ServicesSection & LabSection regression (Bug 3): single-batch pointerdown + pointerup swipe advances cleanly', () => {
-    render(
-      <LanguageProvider>
-        <ServicesSection />
-        <LabSection />
-      </LanguageProvider>
-    );
-
-    const servicesStage = screen.getByTestId('services-prism-stage');
-    const serviceCards = Array.from(servicesStage.querySelectorAll('article'));
-    act(() => {
-      servicesStage.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 400 }));
-      servicesStage.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 340 }));
-    });
-    expect(serviceCards[1]).toHaveAttribute('aria-hidden', 'false');
-
-    const labDeck = screen.getByTestId('lab-poker-deck');
-    const labCards = within(labDeck).getAllByRole('button');
-    act(() => {
-      labDeck.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 400 }));
-      labDeck.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 320 }));
-    });
-    expect(labCards[3]).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('ProjectsSection regression (Bug 4): swiping right starting on a flanking card keeps swiped-to card centered across trailing click', () => {
@@ -996,8 +870,8 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
       </LanguageProvider>
     );
 
-    const secondCard = screen.getByText('Nocturne Atelier').closest('article')!;
-    const fourthCard = screen.getByText('Velvet Telemetry').closest('article')!;
+    const secondCard = screen.getByText('EduFlow LMS').closest('article')!;
+    const fourthCard = screen.getByText('ShopCore Commerce').closest('article')!;
 
     fireEvent(secondCard, new MouseEvent('pointerdown', { bubbles: true, clientX: 200 }));
     fireEvent(secondCard, new MouseEvent('pointerup', { bubbles: true, clientX: 300 }));
@@ -1011,14 +885,14 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
     expect(fourthCard).toHaveAttribute('data-coverflow-offset', '0');
   });
 
-  it('ProjectsSection & LabSection regression (Bug 5): continuous useContinuous3DStream rAF drift + hover brake + focusTo/ArrowRight glide without setInterval', () => {
+  it('ProjectsSection & TestimonialsSection continuous useContinuous3DStream rAF drift + hover brake + ArrowRight glide without setInterval', () => {
     vi.useFakeTimers();
     const setIntervalSpy = vi.spyOn(window, 'setInterval');
 
     render(
       <LanguageProvider>
         <ProjectsSection />
-        <LabSection />
+        <TestimonialsSection />
       </LanguageProvider>
     );
 
@@ -1026,48 +900,47 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
     expect(setIntervalSpy).not.toHaveBeenCalled();
 
     const projectsStage = screen.getByTestId('projects-coverflow-stage');
-    const firstProject = screen.getByText('Aurora Soundstage').closest('article')!;
-    const secondProject = screen.getByText('Nocturne Atelier').closest('article')!;
+    const firstProject = screen.getByText('CloudPulse Monitor').closest('article')!;
+    const secondProject = screen.getByText('EduFlow LMS').closest('article')!;
 
-    const labDeck = screen.getByTestId('lab-poker-deck');
-    const labCards = within(labDeck).getAllByRole('button');
+    const testiDeck = screen.getByTestId('testimonials-deck');
+    const testiCards = Array.from(testiDeck.querySelectorAll('article'));
 
     const initialProjectTransform = firstProject.style.transform;
-    const initialLabTransform = labCards[2].style.transform;
+    const initialTestiTransform = testiCards[0].style.transform;
 
     // Continuous rAF drift advances transforms smoothly from initial frame
     act(() => {
       vi.advanceTimersByTime(650);
     });
     expect(firstProject.style.transform).not.toBe(initialProjectTransform);
-    expect(labCards[2].style.transform).not.toBe(initialLabTransform);
+    expect(testiCards[0].style.transform).not.toBe(initialTestiTransform);
 
     // Hover brake freezes transforms once deceleration completes
     fireEvent.mouseEnter(projectsStage);
-    fireEvent.mouseEnter(labDeck);
+    fireEvent.mouseEnter(testiDeck);
     act(() => {
-      vi.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(2200);
     });
     const brakedProjectTransform = firstProject.style.transform;
-    const brakedLabTransform = labCards[2].style.transform;
+    const brakedTestiTransform = testiCards[0].style.transform;
     act(() => {
       vi.advanceTimersByTime(400);
     });
     expect(firstProject.style.transform).toBe(brakedProjectTransform);
-    expect(labCards[2].style.transform).toBe(brakedLabTransform);
+    expect(testiCards[0].style.transform).toBe(brakedTestiTransform);
 
     // ArrowRight / focusTo glide cleanly to the next item
     fireEvent.keyDown(projectsStage, { key: 'ArrowRight' });
-    fireEvent.keyDown(labDeck, { key: 'ArrowRight' });
+    fireEvent.keyDown(testiDeck, { key: 'ArrowRight' });
     expect(within(secondProject).getByTestId('flip-3d-button')).toBeInTheDocument();
-    expect(labCards[3]).toHaveAttribute('aria-pressed', 'true');
+    expect(testiCards[1]).toHaveAttribute('aria-hidden', 'false');
 
     act(() => {
       vi.advanceTimersByTime(1400);
     });
     expect(secondProject).toHaveAttribute('data-coverflow-offset', '0');
     expect(secondProject.style.transform).toContain('rotateY(0deg)');
-    expect(labCards[3].style.transform).toContain('translate3d(0px, -18px, 104px)');
   });
 
   it('ProjectsSection regression (Bug 6): Flip 3D focuses center card against residual drag inertia and Front View resumes continuous stream', () => {
@@ -1080,8 +953,8 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
     );
 
     const stage = screen.getByTestId('projects-coverflow-stage');
-    const auroraCard = screen.getByText('Aurora Soundstage').closest('article')!;
-    const flipContainer = auroraCard.firstElementChild as HTMLElement;
+    const firstProjectCard = screen.getByText('CloudPulse Monitor').closest('article')!;
+    const flipContainer = firstProjectCard.firstElementChild as HTMLElement;
 
     // Drag -108px (< 0.5 item threshold) leaving positive flick inertia on phaseRef
     fireEvent(
@@ -1097,8 +970,8 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
       new MouseEvent('pointerup', { bubbles: true, clientX: 292 })
     );
 
-    // Click Flip 3D -> calls focusTo(0) and holds Aurora Soundstage centered + flipped
-    const flipBtn = within(auroraCard).getByTestId('flip-3d-button');
+    // Click Flip 3D -> calls focusTo(0) and holds CloudPulse Monitor centered + flipped
+    const flipBtn = within(firstProjectCard).getByTestId('flip-3d-button');
     fireEvent.click(flipBtn);
 
     // Advance 60 rAF frames (~960ms)
@@ -1106,20 +979,20 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
       vi.advanceTimersByTime(960);
     });
 
-    expect(auroraCard).toHaveAttribute('data-coverflow-offset', '0');
-    expect(auroraCard.style.transform).toContain('rotateY(0deg)');
+    expect(firstProjectCard).toHaveAttribute('data-coverflow-offset', '0');
+    expect(firstProjectCard.style.transform).toContain('rotateY(0deg)');
     expect(flipContainer.style.transform).toBe('rotateY(180deg)');
-    expect(within(auroraCard).getByText('The Challenge')).toBeInTheDocument();
+    expect(within(firstProjectCard).getByText('Engineering Challenge')).toBeInTheDocument();
 
     // Clicking Front View un-flips and allows continuous rAF stream to resume drifting
-    fireEvent.click(within(auroraCard).getByRole('button', { name: /front view/i }));
+    fireEvent.click(within(firstProjectCard).getByRole('button', { name: /front view/i }));
     expect(flipContainer.style.transform).toBe('rotateY(0deg)');
-    const transformAtUnflip = auroraCard.style.transform;
+    const transformAtUnflip = firstProjectCard.style.transform;
 
     act(() => {
       vi.advanceTimersByTime(700);
     });
-    expect(auroraCard.style.transform).not.toBe(transformAtUnflip);
+    expect(firstProjectCard.style.transform).not.toBe(transformAtUnflip);
   });
 
   describe('Kinetic Typography System Primitives & Section Integrations', () => {
@@ -1594,6 +1467,70 @@ describe('Interactive Motion, 3D Showcases, 3D Keyboard & Word Lyrics', () => {
           writable: true,
           configurable: true,
           value: originalIO,
+        });
+      }
+    });
+
+    it('switches to lightweight mobile layout (< 768px) by disabling heavy canvases/3D coverflow while keeping interactive selection and music queue intact', () => {
+      const originalMatchMedia = window.matchMedia;
+      Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        configurable: true,
+        value: (query: string) => ({
+          matches: query.includes('max-width: 767px'),
+          media: query,
+          onchange: null,
+          addListener: () => {},
+          removeListener: () => {},
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          dispatchEvent: () => false,
+        }),
+      });
+
+      try {
+        render(
+          <LanguageProvider>
+            <AudioProvider>
+              <ProjectsSection />
+              <ServicesSection />
+              <LabSection />
+              <TestimonialsSection />
+              <EntertainmentSection />
+            </AudioProvider>
+          </LanguageProvider>
+        );
+
+        // Projects switches from 3D coverflow to clean responsive grid
+        expect(screen.queryByTestId('projects-coverflow-stage')).not.toBeInTheDocument();
+        expect(screen.getByTestId('projects-grid-fallback')).toBeInTheDocument();
+
+        // Services omits continuous particle canvas on mobile
+        expect(screen.queryByTestId('services-particle-canvas')).not.toBeInTheDocument();
+
+        // Lab omits shader canvas and playground bar on mobile, while tabs still sync readout console
+        expect(screen.queryByTestId('lab-shader-canvas')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('lab-playground-bar')).not.toBeInTheDocument();
+        const labCard = screen.getByTestId('lab-card-ci-cd-e2e-guardrails');
+        fireEvent.click(labCard);
+        expect(
+          within(screen.getByTestId('lab-readout-console')).getByText('99.9% Uptime')
+        ).toBeInTheDocument();
+
+        // Testimonials renders clean vertical cards instead of preserve-3d ribbon
+        const testiDeck = screen.getByTestId('testimonials-deck');
+        expect(testiDeck).not.toHaveClass('stage-3d-deep');
+
+        // Entertainment hides heavy visualizer strip on mobile and switches Remix mood directly to tracklist
+        expect(screen.queryByTestId('audio-visualizer-canvas')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Remix' }));
+        expect(screen.queryByTestId('audio-visualizer-canvas')).not.toBeInTheDocument();
+        expect(screen.getByTestId('remix-track-list')).toBeInTheDocument();
+      } finally {
+        Object.defineProperty(window, 'matchMedia', {
+          writable: true,
+          configurable: true,
+          value: originalMatchMedia,
         });
       }
     });

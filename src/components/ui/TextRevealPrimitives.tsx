@@ -7,7 +7,10 @@ import {
   useTransform,
   type MotionValue,
 } from 'framer-motion';
-import { usePrefersReducedMotion } from '@/hooks/useContinuous3DStream';
+import {
+  useIsMobileViewport,
+  usePrefersReducedMotion,
+} from '@/hooks/useContinuous3DStream';
 
 const SCRAMBLE_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/·';
 const PRESERVED_CHARS = new Set([' ', '/', '·', '—', '-', ':', '.']);
@@ -26,6 +29,8 @@ export function ScrambleEyebrow({
   durationMs = 420,
 }: ScrambleEyebrowProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const isMobile = useIsMobileViewport();
+  const isLiteMotion = prefersReducedMotion || isMobile;
   const elRef = useRef<HTMLElement | null>(null);
   const [prevText, setPrevText] = useState(text);
   const [scrambleState, setScrambleState] = useState<{
@@ -41,7 +46,7 @@ export function ScrambleEyebrow({
   }
 
   const displayText =
-    !prefersReducedMotion &&
+    !isLiteMotion &&
     scrambleState !== null &&
     scrambleState.source === text
       ? scrambleState.display
@@ -50,7 +55,7 @@ export function ScrambleEyebrow({
   useEffect(() => {
     const node = elRef.current;
     if (
-      prefersReducedMotion ||
+      isLiteMotion ||
       !node ||
       typeof IntersectionObserver !== 'function'
     ) {
@@ -133,7 +138,7 @@ export function ScrambleEyebrow({
       observer.disconnect();
       cancelFrame();
     };
-  }, [text, prefersReducedMotion, durationMs]);
+  }, [text, isLiteMotion, durationMs]);
 
   const setNodeRef = (node: HTMLElement | null) => {
     elRef.current = node;
@@ -187,12 +192,14 @@ export function EditorialHeading({
   ref,
 }: EditorialHeadingProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const isMobile = useIsMobileViewport();
+  const isLiteMotion = prefersReducedMotion || isMobile;
   const words = useMemo(
     () => text.trim().split(/\s+/).filter(Boolean),
     [text]
   );
 
-  if (prefersReducedMotion) {
+  if (isLiteMotion) {
     return (
       <h2
         ref={ref}
@@ -265,8 +272,9 @@ export function BlurSlideText({
   as = 'p',
 }: BlurSlideTextProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const isMobile = useIsMobileViewport();
 
-  if (prefersReducedMotion) {
+  if (prefersReducedMotion || isMobile) {
     if (as === 'span') {
       return <span className={className}>{text}</span>;
     }
@@ -364,6 +372,8 @@ function ScrollLitWord({
 
 export function ScrollLitText({ text, className }: ScrollLitTextProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const isMobile = useIsMobileViewport();
+  const isLiteMotion = prefersReducedMotion || isMobile;
   const containerRef = useRef<HTMLParagraphElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -391,7 +401,7 @@ export function ScrollLitText({ text, className }: ScrollLitTextProps) {
               progress={scrollYProgress}
               start={start}
               end={end}
-              reducedMotion={prefersReducedMotion}
+              reducedMotion={isLiteMotion}
             />
             {index < words.length - 1 ? ' ' : null}
           </React.Fragment>

@@ -7,6 +7,7 @@ import {
   useMotionValue,
   type HTMLMotionProps,
 } from 'framer-motion';
+import { useIsMobileViewport } from '@/hooks/useContinuous3DStream';
 
 interface ScrollRevealProps extends HTMLMotionProps<'div'> {
   children: React.ReactNode;
@@ -21,15 +22,26 @@ export function ScrollReveal({
   yOffset = 28,
   direction = 'up',
   className = '',
+  id,
   ...rest
 }: ScrollRevealProps) {
+  const isMobile = useIsMobileViewport();
   const initialX =
     direction === 'left' ? -28 : direction === 'right' ? 28 : 0;
   const initialY =
     direction === 'up' ? yOffset : direction === 'down' ? -yOffset : 0;
 
+  if (isMobile) {
+    return (
+      <div id={id} className={className}>
+        {children}
+      </div>
+    );
+  }
+
   return (
     <motion.div
+      id={id}
       initial={{ opacity: 0, x: initialX, y: initialY, scale: 0.98 }}
       whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
       viewport={{ once: false, amount: 0.16 }}
@@ -60,11 +72,20 @@ export function SpotlightCard({
   onPointerLeave,
   ...rest
 }: SpotlightCardProps) {
+  const isMobile = useIsMobileViewport();
   const cardRef = useRef<HTMLDivElement | null>(null);
   const mouseX = useMotionValue(-200);
   const mouseY = useMotionValue(-200);
 
   const spotlight = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(236, 72, 153, 0.2), rgba(168, 85, 247, 0.12) 45%, transparent 75%)`;
+
+  if (isMobile) {
+    return (
+      <div className={`glass-card relative overflow-hidden ${className}`}>
+        {children}
+      </div>
+    );
+  }
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = cardRef.current?.getBoundingClientRect();

@@ -41,32 +41,32 @@ const KEY_META_BY_SKILL: Record<string, KeyMeta> = {
       vi: 'Hệ thống token 3 lớp biến hóa mượt trên mọi kích thước màn hình.',
     },
   },
-  'Framer Motion': {
-    keyChar: 'F',
-    quip: {
-      en: 'Spring physics & tactile gestures tuned for 60fps fluidity.',
-      vi: 'Vật lý lò xo và cử chỉ chạm tinh chỉnh ở mức 60fps.',
-    },
-  },
-  'Web Audio API': {
-    keyChar: 'A',
-    quip: {
-      en: 'Real-time AnalyserNode FFT visualizers & synthesized DSP sound.',
-      vi: 'Phân tích tần số âm thanh thực và tổng hợp sóng DSP trực tiếp.',
-    },
-  },
   'Node.js': {
     keyChar: 'J',
     quip: {
-      en: 'Resilient APIs, asset pipelines, and fast build tooling.',
-      vi: 'API ổn định, xử lý dữ liệu và công cụ build tốc độ cao.',
+      en: 'Resilient REST services, stream workers, and fast build tooling.',
+      vi: 'Dịch vụ REST ổn định, worker xử lý luồng và công cụ build tốc độ cao.',
     },
   },
-  'UI/Motion Design': {
-    keyChar: 'U',
+  PostgreSQL: {
+    keyChar: 'P',
     quip: {
-      en: 'Editorial typography meets nocturnal neon atmospheres.',
-      vi: 'Typography biên tập hòa quyện cùng sắc thái neon huyền ảo.',
+      en: 'Relational schemas, composite indexes, and pgvector hybrid queries.',
+      vi: 'Thiết kế lược đồ quan hệ, đánh index tối ưu và truy vấn vector pgvector.',
+    },
+  },
+  Docker: {
+    keyChar: 'D',
+    quip: {
+      en: 'Reproducible multi-stage images for predictable cloud deployments.',
+      vi: 'Đóng gói container đa tầng giúp môi trường dev và production đồng nhất.',
+    },
+  },
+  'Git & CI/CD': {
+    keyChar: 'G',
+    quip: {
+      en: 'Automated typechecks, test gates, and zero-downtime releases.',
+      vi: 'Tự động hóa kiểm tra kiểu, chạy test và phát hành không gián đoạn.',
     },
   },
 };

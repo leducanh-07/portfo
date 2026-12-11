@@ -34,6 +34,10 @@
   --card-border-active: rgba(244, 114, 182, 0.62);
   --vinyl-shadow: 0 0 44px rgba(0, 0, 0, 0.88), 0 0 34px -6px rgba(168, 85, 247, 0.45);
   --lyric-bloom: 0 0 18px rgba(255, 255, 255, 0.55), 0 0 36px rgba(192, 132, 252, 0.9), 0 0 64px rgba(236, 72, 153, 0.6);
+  --hairline-subtle: rgba(255, 255, 255, 0.12);
+  --hairline-strong: rgba(255, 255, 255, 0.22);
+  --hairline-active: rgba(244, 114, 182, 0.55);
+  --ink-muted: rgba(255, 255, 255, 0.42);
 
   /* Legacy aliases */
   --bg-obsidian: var(--surface-canvas);
@@ -509,6 +513,67 @@ body {
   .animate-vinyl-spin,
   .animate-vinyl-spin-fast,
   .animate-apple-dot,
+  .portal-ring-a,
+  .portal-ring-b,
+  .portal-ring-c,
+  .portal-pulse-cue,
+  .text-monolith-sheen {
+    animation: none !important;
+  }
+
+  .text-monolith-sheen {
+    background-position: 0% 50%;
+  }
+}
+
+.swiss-hairline-row {
+  border-top: 1px solid var(--hairline-subtle);
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.swiss-hairline-row:last-child {
+  border-bottom: 1px solid var(--hairline-subtle);
+}
+
+.swiss-table-row {
+  border-top: 1px solid var(--hairline-subtle);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.swiss-table-row:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.swiss-section-divider {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cta-pill-contrast {
+  background-color: #ffffff;
+  color: #050408;
+  box-shadow: 0 0 22px -4px rgba(168, 85, 247, 0.45);
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cta-pill-contrast:hover {
+  background-color: #f3e8ff;
+  box-shadow: 0 0 28px -2px rgba(236, 72, 153, 0.62);
+}
+
+@media (max-width: 767px) {
+  .glass-card,
+  .apple-liquid-glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(13, 9, 22, 0.94);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.85);
+  }
+
+  .mystical-glow {
+    box-shadow: 0 8px 24px -8px rgba(168, 85, 247, 0.28);
+  }
+
+  .animate-aurora-drift,
   .portal-ring-a,
   .portal-ring-b,
   .portal-ring-c,

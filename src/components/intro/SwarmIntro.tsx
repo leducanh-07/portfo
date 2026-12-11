@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Sparkles, X } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { TRANSLATIONS } from '@/data/translations';
+import { useIsMobileViewport } from '@/hooks/useContinuous3DStream';
 import type { SwarmIntroProps } from '@/types/portfolio';
 
 const INTRO_STORAGE_KEY = 'ducanh_portfolio_intro_seen';
@@ -85,6 +86,7 @@ function getServerIntroSnapshot(): boolean {
 
 export function SwarmIntro({ replayKey = 0 }: SwarmIntroProps) {
   const { t } = useLanguage();
+  const isMobile = useIsMobileViewport();
   const isVisible = useSyncExternalStore(
     subscribeIntroVisibility,
     getClientIntroSnapshot,
@@ -102,7 +104,7 @@ export function SwarmIntro({ replayKey = 0 }: SwarmIntroProps) {
   }, []);
 
   useEffect(() => {
-    if (!isVisible) return;
+    if (isMobile || !isVisible) return;
     const timer = window.setTimeout(() => {
       dismissIntro();
     }, 2500);
@@ -110,7 +112,11 @@ export function SwarmIntro({ replayKey = 0 }: SwarmIntroProps) {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [isVisible, replayKey, dismissIntro]);
+  }, [isMobile, isVisible, replayKey, dismissIntro]);
+
+  if (isMobile) {
+    return null;
+  }
 
   return (
     <AnimatePresence>

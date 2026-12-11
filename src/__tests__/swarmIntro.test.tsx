@@ -7,20 +7,21 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import { LiquidCurtainIntro } from '@/components/intro/LiquidCurtainIntro';
 import { SwarmIntro } from '@/components/intro/SwarmIntro';
 import { LanguageProvider } from '@/context/LanguageContext';
 
 const INTRO_STORAGE_KEY = 'ducanh_portfolio_intro_seen';
 
-function renderSwarmIntro(replayKey = 0) {
+function renderCurtainIntro(replayKey = 0) {
   return render(
     <LanguageProvider>
-      <SwarmIntro replayKey={replayKey} />
+      <LiquidCurtainIntro replayKey={replayKey} />
     </LanguageProvider>
   );
 }
 
-describe('SwarmIntro', () => {
+describe('LiquidCurtainIntro & SwarmIntro', () => {
   beforeEach(() => {
     window.sessionStorage.clear();
   });
@@ -31,22 +32,20 @@ describe('SwarmIntro', () => {
     vi.useRealTimers();
   });
 
-  it('renders on a fresh visit with the 4 labeled cursors and Skip button', () => {
-    renderSwarmIntro();
+  it('LiquidCurtainIntro renders on a fresh desktop visit with monolith name, progress readout, and Skip button', () => {
+    renderCurtainIntro();
 
-    expect(screen.getByTestId('swarm-intro-overlay')).toBeInTheDocument();
-    expect(screen.getByText('Layout')).toBeInTheDocument();
-    expect(screen.getByText('Glow')).toBeInTheDocument();
-    expect(screen.getByText('Audio')).toBeInTheDocument();
-    expect(screen.getByText('Motion')).toBeInTheDocument();
+    expect(screen.getByTestId('liquid-curtain-intro')).toBeInTheDocument();
+    expect(screen.getByText('DUC ANH')).toBeInTheDocument();
+    expect(screen.getByTestId('curtain-progress-value')).toBeInTheDocument();
 
     const skipButton = screen.getByRole('button', { name: /skip intro/i });
     expect(skipButton).toBeInTheDocument();
     expect(skipButton).toHaveTextContent('Skip');
   });
 
-  it('immediately dismisses the overlay and persists sessionStorage when Skip is clicked', async () => {
-    renderSwarmIntro();
+  it('LiquidCurtainIntro dismisses and persists sessionStorage when Skip is clicked', async () => {
+    renderCurtainIntro();
 
     const skipButton = screen.getByRole('button', { name: /skip intro/i });
     fireEvent.click(skipButton);
@@ -56,20 +55,20 @@ describe('SwarmIntro', () => {
     await waitFor(
       () => {
         expect(
-          screen.queryByTestId('swarm-intro-overlay')
+          screen.queryByTestId('liquid-curtain-intro')
         ).not.toBeInTheDocument();
       },
       { timeout: 2000 }
     );
   });
 
-  it('does not render on subsequent mount when sessionStorage already marks it seen, and replays after clearing storage and incrementing replayKey', () => {
+  it('LiquidCurtainIntro skips render when already seen in sessionStorage and replays when cleared', () => {
     window.sessionStorage.setItem(INTRO_STORAGE_KEY, 'true');
 
-    const { rerender } = renderSwarmIntro(0);
+    const { rerender } = renderCurtainIntro(0);
 
     expect(
-      screen.queryByTestId('swarm-intro-overlay')
+      screen.queryByTestId('liquid-curtain-intro')
     ).not.toBeInTheDocument();
 
     act(() => {
@@ -78,14 +77,29 @@ describe('SwarmIntro', () => {
 
     rerender(
       <LanguageProvider>
-        <SwarmIntro replayKey={1} />
+        <LiquidCurtainIntro replayKey={1} />
+      </LanguageProvider>
+    );
+
+    expect(screen.getByTestId('liquid-curtain-intro')).toBeInTheDocument();
+  });
+
+  it('SwarmIntro remains compatible as an optional intro overlay when mounted directly', async () => {
+    render(
+      <LanguageProvider>
+        <SwarmIntro replayKey={0} />
       </LanguageProvider>
     );
 
     expect(screen.getByTestId('swarm-intro-overlay')).toBeInTheDocument();
-    expect(screen.getByText('Layout')).toBeInTheDocument();
-    expect(screen.getByText('Glow')).toBeInTheDocument();
-    expect(screen.getByText('Audio')).toBeInTheDocument();
-    expect(screen.getByText('Motion')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /skip intro/i }));
+    await waitFor(
+      () => {
+        expect(
+          screen.queryByTestId('swarm-intro-overlay')
+        ).not.toBeInTheDocument();
+      },
+      { timeout: 2000 }
+    );
   });
 });

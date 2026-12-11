@@ -45,7 +45,7 @@ export interface ProfileData {
   skills: SkillItem[];
 }
 
-export type ProjectCategory = 'all' | 'web' | 'creative' | 'audio';
+export type ProjectCategory = 'all' | 'web' | 'systems' | 'ai';
 
 export interface ProjectItem {
   id: string;
@@ -241,4 +241,15 @@ export interface UseContinuous3DStreamReturn {
   didDragRecently: () => boolean;
   clearDragFlag: () => void;
   stageHandlers: StreamStageHandlers;
+}
+
+export type LabShaderMode = 'off' | 'bloom' | 'prism' | 'warp';
+
+export interface CommitmentPillarItem {
+  id: string;
+  indexLabel: string; // "01" .. "03"
+  tag: LocalizedText;
+  title: LocalizedText;
+  summary: LocalizedText;
+  guarantee: LocalizedText;
 }
